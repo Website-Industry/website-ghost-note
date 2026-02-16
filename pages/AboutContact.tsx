@@ -4,8 +4,10 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import SEOHead from '../components/SEOHead';
 import StructuredData from '../components/StructuredData';
 import NewsletterButton from '../components/NewsletterButton';
+import { FORMSPREE_ENDPOINT, hasFormspreeEndpoint } from '@/config/formspree.ts';
 
 const AboutContact: React.FC = () => {
+  
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const contactRef = useRef<HTMLElement>(null);
@@ -16,6 +18,7 @@ const AboutContact: React.FC = () => {
     message: ''
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Scroll vers l'ancre contact si présent dans l'URL ou paramètre de requête
   useEffect(() => {
@@ -80,7 +83,7 @@ const AboutContact: React.FC = () => {
     }))
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
     
@@ -99,8 +102,50 @@ const AboutContact: React.FC = () => {
     setErrors(newErrors);
     
     if (Object.keys(newErrors).length === 0) {
-      // Ici on pourrait envoyer le formulaire
-      console.log('Formulaire soumis:', formData);
+      if (!hasFormspreeEndpoint) {
+        // Sécurité minimale : ne pas tenter d'appel si la config est absente
+        console.error('Formspree: endpoint non configuré (VITE_FORMSPREE_ENDPOINT manquant)');
+        alert('Le formulaire ne peut pas être envoyé pour le moment. Merci de réessayer plus tard.');
+        return;
+      }
+
+      setIsSubmitting(true);
+      try {
+        const response = await fetch(FORMSPREE_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            format: formData.format,
+            message: formData.message,
+            _subject: `Nouveau message de ${formData.name} - ${formData.format}`,
+          }),
+        });
+
+        if (response.ok) {
+          alert('Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.');
+          setFormData({ name: '', email: '', format: 'individuel', message: '' });
+          setErrors({});
+        } else {
+          // On essaie de lire la réponse JSON pour debugger sans exposer trop d'info à l'utilisateur
+          try {
+            const errorData = await response.json();
+            console.error('Erreur Formspree:', errorData);
+          } catch {
+            console.error('Erreur Formspree: réponse non JSON');
+          }
+          alert('Erreur lors de l’envoi. Veuillez réessayer ou me contacter directement.');
+        }
+      } catch (error) {
+        console.error('Erreur réseau Formspree:', error);
+        alert('Erreur de connexion. Veuillez vérifier votre connexion internet et réessayer.');
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -291,9 +336,10 @@ const AboutContact: React.FC = () => {
 
             <button 
               type="submit"
-              className="w-full py-5 bg-ghost-orange text-white rounded-full font-bold text-lg hover:bg-ghost-orange/80 transition-all focus:outline-none focus:ring-2 focus:ring-ghost-orange focus:ring-offset-2 focus:ring-offset-ghost-black"
+              disabled={isSubmitting}
+              className="w-full py-5 bg-ghost-orange text-white rounded-full font-bold text-lg hover:bg-ghost-orange/80 transition-all focus:outline-none focus:ring-2 focus:ring-ghost-orange focus:ring-offset-2 focus:ring-offset-ghost-black disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Envoyer le message
+              {isSubmitting ? 'Envoi en cours...' : 'Envoyer le message'}
             </button>
           </form>
         </div>
