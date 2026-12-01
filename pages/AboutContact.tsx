@@ -195,6 +195,9 @@ const AboutContact: React.FC = () => {
               height="1200"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ghost-black via-transparent to-transparent"></div>
+            <p className="absolute bottom-3 right-4 text-xs text-white/60">
+              Photo : <a href="https://ateliernomis.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-ghost-gold" aria-label="Atelier Nomis, photographe (nouvelle fenêtre)">Atelier Nomis</a>
+            </p>
           </div>
         </div>
       </section>
