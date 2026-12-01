@@ -187,12 +187,12 @@ const AboutContact: React.FC = () => {
           </div>
           <div className="relative aspect-[3/4] max-w-md mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
             <img 
-              src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=1200" 
+              src="/images/marc-charton.jpg" 
               alt="Marc Charton, fondateur de Ghost-Note" 
               className="w-full h-full object-cover grayscale opacity-80"
               loading="lazy"
-              width="1200"
-              height="1600"
+              width="900"
+              height="1200"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ghost-black via-transparent to-transparent"></div>
           </div>
